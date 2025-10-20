@@ -1,0 +1,50 @@
+services:
+
+  db:
+    image: postgres:15-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_DB: sxe_pg_db
+      POSTGRES_PASSWORD: sxe_user_password_db
+      POSTGRES_USER: sxe_user_db
+    logging:
+      driver: none
+    restart: unless-stopped
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  wiki:
+    image: ghcr.io/requarks/wiki:2
+    container_name: Wiki
+    depends_on:
+      - db
+    environment:
+      DB_TYPE: postgres
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: sxe_user_db
+      DB_PASS: sxe_user_password_db
+      DB_NAME: sxe_pg_db
+    restart: unless-stopped
+    ports:
+      - "8080:3000"
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    depends_on:
+      - db
+    environment:
+      PGADMIN_DEFAULT_EMAIL: borja@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: Borja1234
+      PG_TYPE: postgres
+      PG_HOST: db
+      PG_PORT: 5432
+      PG_USER: sxe_user_db
+      PG_PASS: sxe_user_password_db
+      PG_NAME: sxe_pg_db
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+volumes:
+  db-data:
